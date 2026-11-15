@@ -3,6 +3,7 @@
 #pragma once
 
 // Brock
+#include "Data/WeaponDataAsset.h"
 #include "Misc/SoftObjectHelper.h"
 #include "SaveSystem/Saveable.h"
 
@@ -38,6 +39,9 @@ struct FWeaponTableRow : public FTableRowBase
 	/** Weapon class to grant on pickup */
 	UPROPERTY(EditAnywhere)
 	TSoftClassPtr<AShooterWeapon> WeaponToSpawn;
+
+	UPROPERTY(EditAnywhere)
+	TSoftObjectPtr<UWeaponDataAsset> WeaponDataAsset;
 
 	UPROPERTY(EditAnywhere)
 	FGameplayTag WeaponTypeTag;

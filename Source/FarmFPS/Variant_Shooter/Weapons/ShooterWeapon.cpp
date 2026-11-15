@@ -5,6 +5,7 @@
 // Brock
 #include "Data/ModifiedValueData.h"
 #include "FarmFPSCharacter.h"
+#include "Managers/ActorLookupComponent.h"
 #include "Managers/ActorPool.h"
 #include "Managers/AudioManager.h"
 #include "Managers/PerkManager.h"
@@ -80,12 +81,10 @@ void AShooterWeapon::BeginPlay()
 
 	if (ensure(IsValid(WeaponDataAsset)))
 	{
-		SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, WeaponDataAsset->ReloadMontage);
-		SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, WeaponDataAsset->EquipMontage);
-		SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, WeaponDataAsset->FiringMontage);
-		SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, WeaponDataAsset->ShootSound);
-
-		SoftObjectHelper::SetSkeletalMesh(this, WeaponDataAsset->Mesh, GetFirstPersonMesh());
+		if (ensure(!WeaponDataAsset->Mesh.IsNull()))
+		{
+			SoftObjectHelper::SetSkeletalMesh(this, WeaponDataAsset->Mesh, GetFirstPersonMesh());
+		}
 
 		if (!WeaponDataAsset->MeshMaterial.IsNull())
 		{
@@ -96,6 +95,11 @@ void AShooterWeapon::BeginPlay()
 		{
 			SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, WeaponDataAsset->MuzzleFlashVFX);
 		}
+	}
+
+	if (UActorLookupComponent* actorLookup = UFarmFPSUtilities::GetActorLookupComponent(this); ensure(IsValid(actorLookup)))
+	{
+		actorLookup->PreloadActor(GetWeaponResourceType(), EPooledActorType::Projectile);
 	}
 }
 
@@ -364,14 +368,17 @@ void AShooterWeapon::FireProjectile(const FVector& TargetLocation)
 		}
 	}
 
-	// play the firing montage
+	if (ensure(IsValid(WeaponDataAsset)))
+	{
+		// play the firing montage
 		SoftObjectHelper::AsyncLoadSoftObject(this, WeaponDataAsset->FiringMontage, FOnAsyncLoad::CreateWeakLambda(this, [this](UObject* montage)
-		{
-			if (UAnimMontage* anim = Cast<UAnimMontage>(montage); ensure(IsValid(anim)))
 			{
-				WeaponOwner->PlayMontage(anim);
-			}
-		}));
+				if (UAnimMontage* anim = Cast<UAnimMontage>(montage); ensure(IsValid(anim)))
+				{
+					WeaponOwner->PlayMontage(anim);
+				}
+			}));
+	}
 
 	// add recoil
 	WeaponOwner->AddWeaponRecoil(FiringRecoil);

@@ -16,5 +16,14 @@ struct FBreadRequirementManagerSaveGameData
 
 public:
 	UPROPERTY()
+	int CustomersStillInScene;
+
+	UPROPERTY()
+	int BreadSoldDuringPreviousDay;
+
+	UPROPERTY()
+	int BreadActorsOnBreadStand;
+
+	UPROPERTY()
 	int ConsecutiveDaysMetRequirement;
 };

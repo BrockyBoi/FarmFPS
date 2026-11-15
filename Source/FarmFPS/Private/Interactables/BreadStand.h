@@ -49,6 +49,8 @@ public:
 	void SetIsCurrentlySellingBreadToCustomer(bool isSelling) { _isCurrentlySellingBreadToCustomer = isSelling; }
 	bool GetIsCurrentlySellingBreadToCustomer() const { return _isCurrentlySellingBreadToCustomer; }
 
+	int GetBreadPropActorCount(const FGameplayTag& resourceType) const;
+
 	UFUNCTION(BlueprintCallable)
 	FBreadPropData& GetBreadPropData(const FGameplayTag& breadType);
 
@@ -59,6 +61,7 @@ public:
 
 protected:
 	virtual void OnInputInventoryResourceCountChanged(const FGameplayTag& resourceType, float amount) override;
+	void AddBreadProps(const FGameplayTag& resourceType, int count);
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	UCustomerQueue* _customerQueue;

@@ -18,6 +18,34 @@ ABreadStand::ABreadStand() : Super()
 	_customerQueue = CreateDefaultSubobject<UCustomerQueue>("CustomerQueue");
 }
 
+int ABreadStand::GetBreadPropActorCount(const FGameplayTag& resourceType) const
+{
+	const FBreadPropData& data = ensure(_breadPropSpawnDatas.Contains(resourceType)) ? _breadPropSpawnDatas[resourceType] : _emptyData;
+	return data.BreadPropsInScene.Num();
+}
+
+void ABreadStand::AddBreadProps(const FGameplayTag& resourceType, int count)
+{
+	if (ensure(_breadPropSpawnDatas.Contains(resourceType)) && count > 0)
+	{
+		FBreadPropData& breadPropData = _breadPropSpawnDatas[resourceType];
+		if (ensure(IsValid(breadPropData.BreadSpawnLocationComponent)))
+		{
+			FVector startLoc = breadPropData.BreadSpawnLocationComponent->GetComponentLocation() + (FVector::UpVector * breadPropData.BreadPropHeight * breadPropData.BreadPropsInScene.Num());
+			for (int i = 0; i < count; i++)
+			{
+				AActor* breadProp = GetWorld()->SpawnActor<AActor>(breadPropData.BreadPropClass, startLoc + (FVector::UpVector * breadPropData.BreadPropHeight * i), FRotator::ZeroRotator);
+				if (ensure(IsValid(breadProp)))
+				{
+					breadPropData.BreadPropsInScene.Add(breadProp);
+				}
+			}
+
+			OnBreadAddedToStand.Broadcast();
+		}
+	}
+}
+
 FBreadPropData& ABreadStand::GetBreadPropData(const FGameplayTag& breadType)
 {
 	return ensure(_breadPropSpawnDatas.Contains(breadType)) ? _breadPropSpawnDatas[breadType] : _emptyData;
@@ -52,19 +80,9 @@ void ABreadStand::OnInputInventoryResourceCountChanged(const FGameplayTag& resou
 	{
 		FBreadPropData& breadPropData = _breadPropSpawnDatas[resourceType];
 		int breadCountDifference = amount - breadPropData.BreadPropsInScene.Num();
-		if (breadCountDifference > 0 && ensure(IsValid(breadPropData.BreadSpawnLocationComponent)))
+		if (breadCountDifference > 0)
 		{
-			FVector startLoc = breadPropData.BreadSpawnLocationComponent->GetComponentLocation() + (FVector::UpVector * breadPropData.BreadPropHeight * breadPropData.BreadPropsInScene.Num());
-			for (int i = 0; i < breadCountDifference; i++)
-			{
-				AActor* breadProp = GetWorld()->SpawnActor<AActor>(breadPropData.BreadPropClass, startLoc + (FVector::UpVector * breadPropData.BreadPropHeight * i), FRotator::ZeroRotator);
-				if (ensure(IsValid(breadProp)))
-				{
-					breadPropData.BreadPropsInScene.Add(breadProp);
-				}
-			}
-
-			OnBreadAddedToStand.Broadcast();
+			AddBreadProps(resourceType, breadCountDifference);
 		}
 		else if (breadCountDifference < 0)
 		{

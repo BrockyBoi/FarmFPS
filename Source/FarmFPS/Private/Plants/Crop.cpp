@@ -50,12 +50,20 @@ void ACrop::BeginPlay()
 
 	if (ensure(IsValid(_cropDataAsset)))
 	{
-		SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, _cropDataAsset->SunVFX);
-		SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, _cropDataAsset->WaterVFX);
-		SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, _cropDataAsset->StandardMaterial);
-		SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, _cropDataAsset->DestructionParticleSystem);
-		SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, _cropDataAsset->LoveVFX);
-		SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, _cropDataAsset->OnBreakCropSound);
+		if (!_cropDataAsset->SunVFX.IsValid())
+		{
+			SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, _cropDataAsset->SunVFX);
+			SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, _cropDataAsset->WaterVFX);
+			SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, _cropDataAsset->StandardMaterial);
+			SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, _cropDataAsset->DestructionParticleSystem);
+			SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, _cropDataAsset->LoveVFX);
+			SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, _cropDataAsset->OnBreakCropSound);
+		}
+
+		if (UActorPool* actorPool = UFarmFPSUtilities::GetActorPool(this); ensure(IsValid(actorPool)))
+		{
+			actorPool->InitializeActors(_cropDataAsset->ResourceType, 10, EPooledActorType::ResourcePickup);
+		}
 	}
 }
 

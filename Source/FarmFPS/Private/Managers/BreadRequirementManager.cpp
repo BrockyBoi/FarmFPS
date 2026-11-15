@@ -3,12 +3,15 @@
 #include "BreadRequirementManager.h"
 
 // Brock
+#include "CustomerSpawnerManager.h"
 #include "DayNightCycleManager.h"
 #include "FarmFPSCharacter.h"
 #include "FarmFPSUtilities.h"
+#include "Interactables/BreadStand.h"
 #include "Managers/PerkManager.h"
 #include "Managers/PerkModifierTypeTag.h"
 #include "Resources/ResourceInventory.h"
+#include "Resources/ResourceTypeTag.h"
 #include "SaveSystem/SaveGameManager.h"
 
 UBreadRequirementManager::UBreadRequirementManager()
@@ -70,6 +73,21 @@ FBreadRequirementManagerSaveGameData UBreadRequirementManager::GetBreadRequrieme
 {
 	FBreadRequirementManagerSaveGameData saveData;
 	saveData.ConsecutiveDaysMetRequirement = _consecutiveDaysSoldBreadRequirement;
+	saveData.BreadSoldDuringPreviousDay = _currentBreadSold;
+
+	// TODO: Remove this logic from this save
+	ABreadStand* breadStand = UFarmFPSUtilities::GetBreadStand(this);
+	if (IsValid(breadStand))
+	{
+		saveData.BreadActorsOnBreadStand = breadStand->GetBreadPropActorCount(ResourceTypeTag::Bread);
+	}
+
+	// TODO: Remove this logic from this save
+	UCustomerSpawnerManager* customerSpawner = UFarmFPSUtilities::GetCustomerSpawnerManager(this);
+	if (IsValid(customerSpawner))
+	{
+		saveData.CustomersStillInScene = customerSpawner->GetCurrentAmountOfCustomersInLevel();
+	}
 
 	return saveData;
 }
@@ -78,7 +96,23 @@ void UBreadRequirementManager::OnGameLoaded(UFarmFPSSaveGame* saveGame)
 {
 	if (ensure(saveGame))
 	{
-		_consecutiveDaysSoldBreadRequirement = saveGame->GetBreadRequirmentSaveData().ConsecutiveDaysMetRequirement;
+		const FBreadRequirementManagerSaveGameData& data = saveGame->GetBreadRequirmentSaveData();
+		_consecutiveDaysSoldBreadRequirement = data.ConsecutiveDaysMetRequirement;
+		_currentBreadSold = data.BreadSoldDuringPreviousDay;
+
+		// TODO: Remove this logic from this save
+		ABreadStand* breadStand = UFarmFPSUtilities::GetBreadStand(this);
+		if (IsValid(breadStand) && IsValid(breadStand->GetInputInventory()))
+		{
+			breadStand->GetInputInventory()->AddResource(ResourceTypeTag::Bread, data.BreadActorsOnBreadStand);
+		}
+
+		// TODO: Remove this logic from this save
+		UCustomerSpawnerManager* customerSpawner = UFarmFPSUtilities::GetCustomerSpawnerManager(this);
+		if (IsValid(customerSpawner))
+		{
+			customerSpawner->SpawnCustomersFromSave(data.CustomersStillInScene);
+		}
 	}
 }
 

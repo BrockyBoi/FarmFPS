@@ -15,55 +15,6 @@ UCustomerSpawnerManager::UCustomerSpawnerManager()
 	_allowedBreadTypesDesired.AddTag(ResourceTypeTag::Bread);
 }
 
-bool UCustomerSpawnerManager::IsRoomForNewCustomer() const
-{
-	return _currentCustomersOnScreen < _totalCustomersAllowedOnScreenAtOnce.GetValue().GetModifiedValue(this);
-}
-
-bool UCustomerSpawnerManager::IsSpawnTimerActive() const
-{
-	return ensure(IsValid(GetWorld())) ? GetWorld()->GetTimerManager().IsTimerActive(_spawnTimer) : false;
-}
-
-void UCustomerSpawnerManager::SpawnCustomer_CHEAT()
-{
-	TSubclassOf<ACustomer> customerClass = GetNextCustomerSpawnClass(CustomerTypeTag::StandardCustomer);
-	if (ensure(IsValid(customerClass)))
-	{
-		FActorSpawnParameters spawnParams;
-		ACustomer* customer = GetWorld()->SpawnActor<ACustomer>(customerClass, _customerSpawnPoint, FRotator::ZeroRotator, spawnParams);
-		if (ensure(IsValid(customer)))
-		{
-			_currentCustomersOnScreen++;
-		}
-	}
-}
-
-void UCustomerSpawnerManager::SpawnGiantCustomer_CHEAT()
-{
-	TSubclassOf<ACustomer> customerClass = GetNextCustomerSpawnClass(CustomerTypeTag::GiantCustomer);
-	if (ensure(IsValid(customerClass)))
-	{
-		FActorSpawnParameters spawnParams;
-		ACustomer* customer = GetWorld()->SpawnActor<ACustomer>(customerClass, _customerSpawnPoint, FRotator::ZeroRotator, spawnParams);
-		if (ensure(IsValid(customer)))
-		{
-			_currentCustomersOnScreen++;
-		}
-	}
-}
-
-void UCustomerSpawnerManager::OnCustomerLeaveMap()
-{
-	bool wasRoomForNewCustomer = IsRoomForNewCustomer();
-	_currentCustomersOnScreen--;
-
-	//if (!wasRoomForNewCustomer)
-	//{
-	//	AttemptSpawnCustomer();
-	//}
-}
-
 void UCustomerSpawnerManager::BeginPlay()
 {
 	Super::BeginPlay();
@@ -84,6 +35,65 @@ void UCustomerSpawnerManager::EndPlay(EEndPlayReason::Type EndPlayReason)
 	}
 
 	Super::EndPlay(EndPlayReason);
+}
+
+bool UCustomerSpawnerManager::IsRoomForNewCustomer() const
+{
+	return _currentCustomersInLevel < _totalCustomersAllowedOnScreenAtOnce.GetValue().GetModifiedValue(this);
+}
+
+bool UCustomerSpawnerManager::IsSpawnTimerActive() const
+{
+	return ensure(IsValid(GetWorld())) ? GetWorld()->GetTimerManager().IsTimerActive(_spawnTimer) : false;
+}
+
+void UCustomerSpawnerManager::SpawnCustomersFromSave(int spawnCount)
+{
+
+}
+
+void UCustomerSpawnerManager::SpawnCustomer_CHEAT()
+{
+	TSubclassOf<ACustomer> customerClass = GetNextCustomerSpawnClass(CustomerTypeTag::StandardCustomer);
+	if (ensure(IsValid(customerClass)))
+	{
+		FActorSpawnParameters spawnParams;
+		ACustomer* customer = GetWorld()->SpawnActor<ACustomer>(customerClass, _customerSpawnPoint, FRotator::ZeroRotator, spawnParams);
+		if (ensure(IsValid(customer)))
+		{
+			_currentCustomersInLevel++;
+		}
+	}
+}
+
+void UCustomerSpawnerManager::SpawnGiantCustomer_CHEAT()
+{
+	TSubclassOf<ACustomer> customerClass = GetNextCustomerSpawnClass(CustomerTypeTag::GiantCustomer);
+	if (ensure(IsValid(customerClass)))
+	{
+		FActorSpawnParameters spawnParams;
+		ACustomer* customer = GetWorld()->SpawnActor<ACustomer>(customerClass, _customerSpawnPoint, FRotator::ZeroRotator, spawnParams);
+		if (ensure(IsValid(customer)))
+		{
+			_currentCustomersInLevel++;
+		}
+	}
+}
+
+void UCustomerSpawnerManager::OnCustomerLeaveMap()
+{
+	bool wasRoomForNewCustomer = IsRoomForNewCustomer();
+	_currentCustomersInLevel--;
+
+	//if (!wasRoomForNewCustomer)
+	//{
+	//	AttemptSpawnCustomer();
+	//}
+}
+
+int UCustomerSpawnerManager::GetCurrentAmountOfCustomersInLevel() const
+{
+	return _currentCustomersInLevel;
 }
 
 const FGameplayTag UCustomerSpawnerManager::GetNextCustomerTypeToSpawn() const
@@ -142,7 +152,7 @@ void UCustomerSpawnerManager::AttemptSpawnCustomer()
 			ACustomer* customer = GetWorld()->SpawnActor<ACustomer>(customerClass, _customerSpawnPoint, FRotator::ZeroRotator, spawnParams);
 			if (ensure(IsValid(customer)))
 			{
-				_currentCustomersOnScreen++;
+				_currentCustomersInLevel++;
 			}
 		}
 	}

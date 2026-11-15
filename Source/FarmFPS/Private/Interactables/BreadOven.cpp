@@ -50,6 +50,23 @@ void ABreadOven::EndPlay(EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
+void ABreadOven::AttemptSpawnResources()
+{
+	for (int i = 0; i < _resourcesToSpawnFromInputInventory.Num(); i++)
+	{
+		ResourcesToSpawnData& data = _resourcesToSpawnFromInputInventory[i];
+		if (data.ResourceType == GetCurrentCraftingRecipe().ResourceProduct.ResourceTag)
+		{
+			SpawnResource(data);
+
+			if (data.AmountToSpawn <= 0)
+			{
+				_resourcesToSpawnFromInputInventory.RemoveAt(i);
+			}
+		}
+	}
+}
+
 void ABreadOven::OnFireTargetOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	ACropResourceProjectile* cropProjectile = Cast<ACropResourceProjectile>(OtherActor);

@@ -43,6 +43,7 @@ protected:
 		int AmountToSpawn;
 	};
 
+	virtual void AttemptSpawnResources();
 	virtual AActor* SpawnResource(ResourcesToSpawnData& data);
 
 	UFUNCTION()

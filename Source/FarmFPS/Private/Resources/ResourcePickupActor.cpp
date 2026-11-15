@@ -179,16 +179,19 @@ void AResourcePickupActor::OnThrownOnGround()
 
 void AResourcePickupActor::EnableAllCollision(bool enableCollision)
 {
-	_capsuleCollider->SetSimulatePhysics(enableCollision);
+	if (ensure(IsValid(_staticMesh)) && ensure(IsValid(_capsuleCollider)))
+	{
+		_capsuleCollider->SetSimulatePhysics(enableCollision);
 
-	if (!enableCollision)
-	{
-		_capsuleCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		_staticMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	}
-	else
-	{
-		_capsuleCollider->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		if (!enableCollision)
+		{
+			_capsuleCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			_staticMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		}
+		else
+		{
+			_capsuleCollider->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		}
 	}
 }
 

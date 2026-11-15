@@ -38,8 +38,12 @@ public:
 	UCustomerSpawnerManager();
 	void OnCustomerLeaveMap();
 
+	int GetCurrentAmountOfCustomersInLevel() const;
+
 	bool IsRoomForNewCustomer() const;
 	bool IsSpawnTimerActive() const;
+
+	void SpawnCustomersFromSave(int spawnCount);
 
 	void SpawnCustomer_CHEAT();
 	void SpawnGiantCustomer_CHEAT();
@@ -73,7 +77,7 @@ protected:
 	UPROPERTY(EditAnywhere)
 	FGameplayTagContainer _allowedBreadTypesDesired;
 
-	int _currentCustomersOnScreen = 0;
+	int _currentCustomersInLevel = 0;
 
 	//UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	//AActor* _customerSpawnPoint;

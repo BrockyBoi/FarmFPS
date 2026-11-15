@@ -17,5 +17,5 @@ struct FCraftingData
 	TArray<FModifiedResourceValue> RequiredResources;
 
 	UPROPERTY(EditAnywhere, Category = "Output", BlueprintReadOnly)
-	TArray<FModifiedResourceValue> ResourceProducts;
+	FModifiedResourceValue ResourceProduct;
 };

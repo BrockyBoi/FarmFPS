@@ -57,6 +57,31 @@ void AShooterPickup::BeginPlay()
 		if (ensure(!_weaponTableRow->WeaponToSpawn.IsNull()))
 		{
 			_streamHandle = SoftObjectHelper::AsyncLoadSoftClassNoCallback(this, _weaponTableRow->WeaponToSpawn);
+
+			if (ensure(!_weaponTableRow->WeaponDataAsset.IsNull()))
+			{
+				SoftObjectHelper::AsyncLoadSoftObject(this, _weaponTableRow->WeaponDataAsset, FOnAsyncLoad::CreateWeakLambda(this, [&](UObject* weaponDataAsset)
+					{
+						if (UWeaponDataAsset* WeaponDataAsset = Cast<UWeaponDataAsset>(weaponDataAsset); ensure(IsValid(WeaponDataAsset)))
+						{
+							SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, WeaponDataAsset->ReloadMontage);
+							SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, WeaponDataAsset->EquipMontage);
+							SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, WeaponDataAsset->FiringMontage);
+							SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, WeaponDataAsset->ShootSound);
+							SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, WeaponDataAsset->Mesh);
+
+							if (!WeaponDataAsset->MeshMaterial.IsNull())
+							{
+								SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, WeaponDataAsset->MeshMaterial);
+							}
+
+							if (!WeaponDataAsset->MuzzleFlashVFX.IsNull())
+							{
+								SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, WeaponDataAsset->MuzzleFlashVFX);
+							}
+						}
+					}));
+			}
 		}
 	}
 

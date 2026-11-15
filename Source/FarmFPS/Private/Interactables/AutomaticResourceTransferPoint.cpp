@@ -48,6 +48,11 @@ void UAutomaticResourceTransferPoint::SetInventory(UResourceInventory* inventory
 	_inventory = inventory;
 }
 
+void UAutomaticResourceTransferPoint::SetResourcesAllowed(FGameplayTagContainer& resourcesAllowed)
+{
+	_resourcesAllowed = resourcesAllowed;
+}
+
 void UAutomaticResourceTransferPoint::OnComponentOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	if (!IsValid(OtherActor))

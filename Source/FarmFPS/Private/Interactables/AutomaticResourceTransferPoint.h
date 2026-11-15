@@ -30,6 +30,8 @@ public:
 
 	void TryDepositResourceAtActor(AResourcePickupActor* resourcePickupActor);
 
+	void SetResourcesAllowed(FGameplayTagContainer& allowedResources);
+
 	UPrimitiveComponent* GetPlayerCollider() const { return _playerCollider; }
 
 protected:

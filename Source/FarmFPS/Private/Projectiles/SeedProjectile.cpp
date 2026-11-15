@@ -33,13 +33,16 @@ void ASeedProjectile::BeginPlay()
 	
 	if (UCropProjectileDataAsset* projData = Cast<UCropProjectileDataAsset>(_projectileDataAsset); ensure(IsValid(projData)))
 	{
-		SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, projData->OnFailToPlantSeedSound);
-		SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, projData->OnPlantSeedSound);
-	}
+		if (!projData->OnFailToPlantSeedSound.IsValid())
+		{
+			SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, projData->OnFailToPlantSeedSound);
+			SoftObjectHelper::AsyncLoadSoftObjectNoCallback(this, projData->OnPlantSeedSound);
 
-	if (UActorPool* actorPool = UFarmFPSUtilities::GetActorPool(this); ensure(IsValid(actorPool)))
-	{
-		actorPool->InitializeActors(ProjectileType, 1, EPooledActorType::Crop);
+			if (UActorPool* actorPool = UFarmFPSUtilities::GetActorPool(this); ensure(IsValid(actorPool)))
+			{
+				actorPool->InitializeActors(ProjectileType, 1, EPooledActorType::Crop);
+			}
+		}
 	}
 }
 

@@ -145,18 +145,15 @@ void UResourceConverterComponent::ConvertLimitedResources(UResourceInventory* in
 			inputInventory->RemoveResource(value.ResourceTag, requiredAmount * maxCanCraft);
 		}
 		
-		for (const FModifiedResourceValue& value : recipeToCraft.ResourceProducts)
+		FGameplayTag outputResourceType = recipeToCraft.ResourceProduct.ResourceTag;
+		int outputCount = maxCanCraft * recipeToCraft.ResourceProduct.ModifiedIntValue.GetModifiedValue(this);
+
+		outputInventory->AddResource(outputResourceType, outputCount);
+
+		UObjectiveManager* objectiveManager = UFarmFPSUtilities::GetObjectiveManager(this);
+		if (ensure(IsValid(objectiveManager)))
 		{
-			FGameplayTag outputResourceType = value.ResourceTag;
-			int outputCount = maxCanCraft * value.ModifiedIntValue.GetModifiedValue(this);
-
-			outputInventory->AddResource(outputResourceType, outputCount);
-
-			UObjectiveManager* objectiveManager = UFarmFPSUtilities::GetObjectiveManager(this);
-			if (ensure(IsValid(objectiveManager)))
-			{
-				objectiveManager->IncrementObjectiveProgress(ObjectiveTypeTag::CraftResource, outputResourceType, outputCount);
-			}
+			objectiveManager->IncrementObjectiveProgress(ObjectiveTypeTag::CraftResource, outputResourceType, outputCount);
 		}
 	}
 }
@@ -178,14 +175,11 @@ void UResourceConverterComponent::ConvertAllResourcesPossible(UResourceInventory
 			inputInventory->RemoveResource(value.ResourceTag, requiredAmount * resourcesToCreate);
 		}
 
-		for (const FModifiedResourceValue& value : recipeToCraft.ResourceProducts)
-		{
-			FGameplayTag outputResourceType = value.ResourceTag;
-			int outputCount = resourcesToCreate * value.ModifiedIntValue.GetModifiedValue(this);
+		FGameplayTag outputResourceType = recipeToCraft.ResourceProduct.ResourceTag;
+		int outputCount = resourcesToCreate * recipeToCraft.ResourceProduct.ModifiedIntValue.GetModifiedValue(this);
 
-			_resourcesToSpawn.Add({ outputResourceType, outputCount });
-			SetComponentTickEnabled(true);
-		}
+		_resourcesToSpawn.Add({ outputResourceType, outputCount });
+		SetComponentTickEnabled(true);
 	}
 	_isConvertingResources = false;
 }

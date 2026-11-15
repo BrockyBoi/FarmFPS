@@ -75,8 +75,15 @@ void AResourceConverterStationActor::OnInputInventoryResourceCountChanged(const 
 
 void AResourceConverterStationActor::SetCurrentRecipeIndex(int index)
 {
-	if (ensure(_craftingRecipes.Num() > 0))
+	if (ensure(_craftingRecipes.Num() > 0) && ensure(IsValid(_resourceInputPoint)))
 	{
 		_currentRecipeIndex = FMath::Clamp(index, 0, _craftingRecipes.Num() - 1);
+		FGameplayTagContainer container;
+		for (const FModifiedResourceValue& value : GetCurrentCraftingRecipe().RequiredResources)
+		{
+			container.AddTag(value.ResourceTag);
+		}
+
+		_resourceInputPoint->SetResourcesAllowed(container);
 	}
 }

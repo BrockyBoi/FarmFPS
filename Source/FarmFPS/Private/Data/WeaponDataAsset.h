@@ -42,6 +42,9 @@ public:
 	TSoftObjectPtr<USoundBase> ShootSound;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Data|Audio")
+	TSoftObjectPtr<USoundBase> StartChargeSound;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Data|Audio")
 	TSoftObjectPtr<USoundBase> ReloadSound;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Data|Niagara System")

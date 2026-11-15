@@ -57,16 +57,7 @@ void AInputOutputStationActor::Tick(float DeltaTime)
 	{
 		if (_resourcesToSpawnFromInputInventory.Num() > 0 && ensure(IsValid(_resourceOutputPoint)))
 		{
-			for (int i = 0; i < _resourcesToSpawnFromInputInventory.Num(); i++)
-			{
-				ResourcesToSpawnData& data = _resourcesToSpawnFromInputInventory[i];
-				SpawnResource(data);
-
-				if (data.AmountToSpawn <= 0)
-				{
-					_resourcesToSpawnFromInputInventory.RemoveAt(i);
-				}
-			}
+			AttemptSpawnResources();
 		}
 		else
 		{
@@ -109,6 +100,20 @@ void AInputOutputStationActor::OnDayStateChange(EDayState dayState)
 float AInputOutputStationActor::GetTimeBetweenSpawns() const
 {
 	return _defaultTimeBetweenSpawns.GetModifiedValue(this);
+}
+
+void AInputOutputStationActor::AttemptSpawnResources()
+{
+	for (int i = 0; i < _resourcesToSpawnFromInputInventory.Num(); i++)
+	{
+		ResourcesToSpawnData& data = _resourcesToSpawnFromInputInventory[i];
+		SpawnResource(data);
+
+		if (data.AmountToSpawn <= 0)
+		{
+			_resourcesToSpawnFromInputInventory.RemoveAt(i);
+		}
+	}
 }
 
 AActor* AInputOutputStationActor::SpawnResource(ResourcesToSpawnData& data)
