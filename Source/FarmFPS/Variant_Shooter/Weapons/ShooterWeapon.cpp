@@ -57,6 +57,11 @@ void AShooterWeapon::BeginPlay()
 {
 	Super::BeginPlay();
 
+	if (!ensure(IsValid(GetOwner())))
+	{
+		return;
+	}
+
 	// subscribe to the owner's destroyed delegate
 	GetOwner()->OnDestroyed.AddDynamic(this, &AShooterWeapon::OnOwnerDestroyed);
 
