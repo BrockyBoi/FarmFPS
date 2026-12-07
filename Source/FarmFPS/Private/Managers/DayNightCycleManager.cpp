@@ -61,6 +61,17 @@ void UDayNightCycleManager::BeginPlay()
 		if (!saveGameManager->HasSaveGame())
 		{
 			StartDay();
+
+			UPerkManager* perkManager = UFarmFPSUtilities::GetPlayerPerkManager(this);
+			if (ensure(IsValid(perkManager)))
+			{
+				perkManager->OnPerkLevelChange.AddDynamic(this, &UDayNightCycleManager::OnPlayerPerkValueChange);
+				_modifiedDayLength = _dayLength.GetModifiedValue(this);
+			}
+			else
+			{
+				_modifiedDayLength = _dayLength.GetValue().GetBaseValue();
+			}
 		}
 	}
 
@@ -68,17 +79,6 @@ void UDayNightCycleManager::BeginPlay()
 	if (ensure(IsValid(tradeOffUpgradeManager)))
 	{
 		tradeOffUpgradeManager->OnTradeOffAnyInput.AddDynamic(this, &UDayNightCycleManager::StartDay);
-	}
-
-	UPerkManager* perkManager = UFarmFPSUtilities::GetPlayerPerkManager(this);
-	if (ensure(IsValid(perkManager)))
-	{
-		perkManager->OnPerkLevelChange.AddDynamic(this, &UDayNightCycleManager::OnPlayerPerkValueChange);
-		_modifiedDayLength = _dayLength.GetModifiedValue(this);
-	}
-	else
-	{
-		_modifiedDayLength = _dayLength.GetValue().GetBaseValue();
 	}
 
 	ACustomer::OnCustomerServed.AddUObject(this, &UDayNightCycleManager::OnCustomerServed);
@@ -374,6 +374,17 @@ void UDayNightCycleManager::OnPlayerPerkValueChange(const FGameplayTag& resource
 
 void UDayNightCycleManager::EndDayFromLoading(UFarmFPSSaveGame*)
 {
+	UPerkManager* perkManager = UFarmFPSUtilities::GetPlayerPerkManager(this);
+	if (ensure(IsValid(perkManager)))
+	{
+		perkManager->OnPerkLevelChange.AddDynamic(this, &UDayNightCycleManager::OnPlayerPerkValueChange);
+		_modifiedDayLength = _dayLength.GetModifiedValue(this);
+	}
+	else
+	{
+		_modifiedDayLength = _dayLength.GetValue().GetBaseValue();
+	}
+
 	EndDay();
 }
 
