@@ -44,7 +44,7 @@ public:
 	const FVector GetNextCustomerQueuePosition();
 
 	UCustomerQueue* GetCustomerQueue() const { return _customerQueue; }
-	const FModifiedResourceValue GetPriceForResource(const FGameplayTag& resourceType) const;
+	const int GetPriceForResource(const FGameplayTag& resourceType) const;
 
 	void SetIsCurrentlySellingBreadToCustomer(bool isSelling) { _isCurrentlySellingBreadToCustomer = isSelling; }
 	bool GetIsCurrentlySellingBreadToCustomer() const { return _isCurrentlySellingBreadToCustomer; }

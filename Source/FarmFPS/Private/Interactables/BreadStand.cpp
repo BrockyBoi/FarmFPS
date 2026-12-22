@@ -61,17 +61,17 @@ const FVector ABreadStand::GetNextCustomerQueuePosition()
 	return ensure(IsValid(_customerQueue)) ? _customerQueue->GetEndQueuePosition() : FVector::ZeroVector;
 }
 
-const FModifiedResourceValue ABreadStand::GetPriceForResource(const FGameplayTag& resourceType) const
+const int ABreadStand::GetPriceForResource(const FGameplayTag& resourceType) const
 {
 	for (const FModifiedResourceValue& priceData : _priceDataArray)
 	{
 		if (priceData.ResourceTag == resourceType)
 		{
-			return priceData;
+			return priceData.ModifiedIntValue.GetModifiedValue(this);
 		}
 	}
 
-	return FModifiedResourceValue();
+	return -1;
 }
 
 void ABreadStand::OnInputInventoryResourceCountChanged(const FGameplayTag& resourceType, float amount)

@@ -34,17 +34,10 @@ struct FARMFPS_API FCachedModifiableValueDataTableRowHandle
 	{
 		if (!_isCachedValueSet)
 		{
-			if (ensure(!_rowHandle.IsNull()))
+			FBaseModifiableValueData* row = GetRowValue();
+			if (ensure(row != nullptr))
 			{
-				FBaseModifiableValueData* row = _rowHandle.GetRow<FBaseModifiableValueData>(TEXT("Looking shit up"));
-				if (ensure(row != nullptr))
-				{
-					CachedValue = row->BaseModifiedValue;
-				}
-				else
-				{
-					CachedValue = FModifiedFloatValue(DefaultValue);
-				}
+				CachedValue = row->BaseModifiedValue;
 			}
 			else
 			{
@@ -57,11 +50,26 @@ struct FARMFPS_API FCachedModifiableValueDataTableRowHandle
 		return CachedValue;
 	}
 
+	FBaseModifiableValueData* GetRowValue() const
+	{
+		if (ensure(!_rowHandle.IsNull()))
+		{
+			return _rowHandle.GetRow<FBaseModifiableValueData>(TEXT("Looking shit up"));
+		}
+
+		return nullptr;
+	}
+
 	float GetModifiedValue(const UObject* worldObject) const
 	{
 		SCOPE_CYCLE_COUNTER(STAT_GetModifiedValue);
 
 		FModifiedFloatValue& value = GetValue();
+		FBaseModifiableValueData* row = GetRowValue();
+		if (ensure(row != nullptr) && row->IsValueLimited)
+		{
+			return FMath::Clamp(value.GetModifiedValue(worldObject), row->MinLimit, row->MaxLimit);
+		}
 		return value.GetModifiedValue(worldObject);
 	}
 

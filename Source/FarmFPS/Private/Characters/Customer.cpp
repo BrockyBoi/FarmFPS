@@ -58,6 +58,8 @@ void ACustomer::BeginPlay()
 	{
 		dayNightCycle->OnDayStateChange.AddUObject(this, &ACustomer::OnDayStateChange);
 	}
+
+	SortDesiredResources();
 }
 
 void ACustomer::EndPlay(EEndPlayReason::Type EndPlayReason)
@@ -156,6 +158,21 @@ void ACustomer::OnDayStateChange(EDayState state)
 	}
 }
 
+void ACustomer::SortDesiredResources()
+{
+	if (!ensure(_breadStand.IsValid()))
+	{
+		return;
+	}
+
+	// Sort array from highest to lowest values
+	_resourcedDesiredByValue = _resourcesDesired.GetGameplayTagArray();
+	_resourcedDesiredByValue.Sort([&](const FGameplayTag& tagA, const FGameplayTag& tagB)
+		{
+			return _breadStand->GetPriceForResource(tagA) > _breadStand->GetPriceForResource(tagB);
+		});
+}
+
 void ACustomer::AttemptBuyBreadAtFrontOfQueue()
 {
 	if (_currentState != ECustomerState::InQueue)
@@ -168,55 +185,80 @@ void ACustomer::AttemptBuyBreadAtFrontOfQueue()
 		return;
 	}
 
+	UBreadRequirementManager* breadRequirementManager = UFarmFPSUtilities::GetBreadRequirementManager(this);
+	AFarmFPSCharacter* player = Cast<AFarmFPSCharacter>(UFarmFPSUtilities::GetPlayerCharacter(this));
+	UPerkManager* perkManager = UFarmFPSUtilities::GetPlayerPerkManager(this);
 	UResourceInventory* breadInventory = _breadStand->GetInputInventory();
-	if (ensure(IsValid(breadInventory)))
+	if (!ensure(IsValid(breadRequirementManager)) || !ensure(IsValid(player)) || !ensure(IsValid(player->GetResourceInventory())) || !ensure(IsValid(perkManager)) || !ensure(IsValid(breadInventory)))
 	{
-		for (const FGameplayTag& breadDesired : GetResourcesDesired())
+		return;
+	}
+
+	int combinedBreads = 0;
+	bool hasEnoughTotalBread = false;
+	int breadDesired = FMath::RoundToInt(_amountBreadDesired.GetValue().GetModifiedValue(this));
+	for (const FGameplayTag& breadType : _resourcedDesiredByValue)
+	{
+		combinedBreads += breadInventory->GetResourceCount(breadType);
+		if (combinedBreads >= breadDesired)
 		{
-			int breadAmount = FMath::RoundToInt(_amountBreadDesired.GetValue().GetModifiedValue(this));
-			if (!breadInventory->HasResourceAmount(breadDesired, breadAmount))
-			{
-				continue;
-			}
-
-			_breadStand->SetIsCurrentlySellingBreadToCustomer(true);
-			breadInventory->RemoveResource(breadDesired, breadAmount);
-			_breadStand->SetIsCurrentlySellingBreadToCustomer(false);
-
-			UBreadRequirementManager* breadRequirementManager = UFarmFPSUtilities::GetBreadRequirementManager(this);
-			AFarmFPSCharacter* player = Cast<AFarmFPSCharacter>(UFarmFPSUtilities::GetPlayerCharacter(this));
-			UPerkManager* perkManager = UFarmFPSUtilities::GetPlayerPerkManager(this);
-			if (ensure(IsValid(breadRequirementManager)) && ensure(IsValid(player)) && ensure(IsValid(player->GetResourceInventory())) && ensure(IsValid(perkManager)))
-			{
-				breadRequirementManager->SellBread(breadAmount);
-
-				const FModifiedResourceValue priceData = _breadStand->GetPriceForResource(breadDesired);
-				float price = priceData.ModifiedIntValue.GetModifiedValue(this) * _bonusMoneyValue.GetModifiedValue(this);
-				price = UFarmFPSUtilities::GetModifiedValueByPlayerPerk(this, PerkModifierTypeTag::BonusDailyBreadRewardModifier, price);
-
-				player->GetResourceInventory()->AddResource(ResourceTypeTag::Money, breadAmount * price);
-			}
-
-			UObjectiveManager* objectiveManager = UFarmFPSUtilities::GetObjectiveManager(this);
-			if (ensure(IsValid(objectiveManager)))
-			{
-				objectiveManager->IncrementObjectiveProgress(ObjectiveTypeTag::SellBread, breadDesired, breadAmount);
-			}
-
-			_customerQueue->RemoveCustomerFromFrontOfQueue();
-
-			_aiController->ReceiveMoveCompleted.RemoveAll(this);
-
-			if (IsValid(_onBoughtBreadSound))
-			{
-				UAudioManager::SpawnSound2D(this, _onBoughtBreadSound);
-			}
-
-			MoveOutOfMap();
-
-			OnCustomerServed.Broadcast();
+			hasEnoughTotalBread = true;
+			break;
 		}
 	}
+
+	if (!hasEnoughTotalBread)
+	{
+		return;
+	}
+
+	int breadBought = 0;
+	for (const FGameplayTag& breadType : _resourcedDesiredByValue)
+	{
+		int amountCanBuyOfType = FMath::Min(breadDesired, breadInventory->GetResourceCount(breadType));
+		breadBought += amountCanBuyOfType;
+
+		_breadStand->SetIsCurrentlySellingBreadToCustomer(true);
+		breadInventory->RemoveResource(breadType, amountCanBuyOfType);
+		_breadStand->SetIsCurrentlySellingBreadToCustomer(false);
+
+		breadRequirementManager->SellBread(amountCanBuyOfType);
+
+		float price = _breadStand->GetPriceForResource(breadType) * _bonusMoneyValue.GetModifiedValue(this);
+		price = UFarmFPSUtilities::GetModifiedValueByPlayerPerk(this, PerkModifierTypeTag::BonusDailyBreadRewardModifier, price);
+
+		player->GetResourceInventory()->AddResource(ResourceTypeTag::Money, amountCanBuyOfType * price);
+
+		UObjectiveManager* objectiveManager = UFarmFPSUtilities::GetObjectiveManager(this);
+		if (ensure(IsValid(objectiveManager)))
+		{
+			objectiveManager->IncrementObjectiveProgress(ObjectiveTypeTag::SellBread, breadType, amountCanBuyOfType);
+		}
+
+		if (breadBought >= breadDesired)
+		{
+			break;
+		}
+	}
+
+	_customerQueue->RemoveCustomerFromFrontOfQueue();
+
+	_aiController->ReceiveMoveCompleted.RemoveAll(this);
+
+	if (IsValid(_onBoughtBreadSound))
+	{
+		UAudioManager::SpawnSound2D(this, _onBoughtBreadSound);
+	}
+
+	MoveOutOfMap();
+
+	OnCustomerServed.Broadcast();
+}
+
+void ACustomer::AddDesiredResource(const FGameplayTag& resourceType)
+{
+	_resourcesDesired.AddTag(resourceType);
+	SortDesiredResources();
 }
 
 void ACustomer::FindSpotInQueue()

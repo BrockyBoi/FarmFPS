@@ -27,6 +27,11 @@ void UCustomerQueue::RemoveCustomerFromQueue(ACustomer* Customer)
 
 void UCustomerQueue::RemoveCustomerFromFrontOfQueue()
 {
+	if (!ensure(!_customerQueue.IsEmpty()))
+	{
+		return;
+	}
+
 	_customerQueue.RemoveAt(0);
 
 	for (int i = 0; i < _customerQueue.Num(); i++)

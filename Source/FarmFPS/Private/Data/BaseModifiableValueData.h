@@ -18,4 +18,13 @@ struct FBaseModifiableValueData : public FTableRowBase
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	FModifiedFloatValue BaseModifiedValue;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	bool IsValueLimited;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (EditCondition = "IsValueLimited", EditConditionHides))
+	float MaxLimit = 1;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (EditCondition = "IsValueLimited", EditConditionHides))
+	float MinLimit = 0;
 };

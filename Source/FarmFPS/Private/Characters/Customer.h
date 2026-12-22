@@ -50,6 +50,8 @@ public:
 	UFUNCTION(BlueprintPure)
 	const int GetAmountDesired() const { return _amountBreadDesired.GetValue().GetModifiedValue(this); }
 
+	void AddDesiredResource(const FGameplayTag& resourceType);
+
 	static FOnCustomerServed OnCustomerServed;
 
 protected:
@@ -73,8 +75,12 @@ protected:
 	UFUNCTION(BlueprintCosmetic, BlueprintImplementableEvent)
 	void Cosmetic_SetBreadDesiredUI();
 
+	void SortDesiredResources();
+
 	UPROPERTY(EditDefaultsOnly, meta = (Categories = "ResourceType."))
 	FGameplayTagContainer _resourcesDesired;
+
+	TArray<FGameplayTag> _resourcedDesiredByValue;
 
 	UPROPERTY(EditDefaultsOnly)
 	FModifiedFloatValue _bonusMoneyValue = 1.f;
